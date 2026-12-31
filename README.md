@@ -114,7 +114,6 @@ npm run dev
 ---
 
 ## 7. Thông tin tác giả
-- **Họ và tên:** `[Điền họ và tên]`
-- **MSSV:** `[Điền mã số sinh viên]`
-- **Lớp:** `[Điền tên lớp]`
-- **Giảng viên hướng dẫn:** `[Điền tên giảng viên nếu có]`
+- **Họ và tên:** Nguyễn Việt Long
+- **MSSV:** K235480106047
+- **Lớp:** K59KTP
