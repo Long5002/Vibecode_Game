@@ -1,0 +1,6 @@
+{
+  "name": "Đạo Chích Đại Hiệp",
+  "description": "Trò chơi hành động lén lút lấy cảm hứng từ đêm phố Việt Nam với 3 chế độ 18 (Móc túi), 36 (Trộm dép) và ASIAN (Tổng hợp), tích hợp âm thanh Web Audio API và dự án Android Studio hoàn chỉnh.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

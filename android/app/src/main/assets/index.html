@@ -1,0 +1,997 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B132B" />
+  <title>Đạo Chích Đại Hiệp</title>
+  <style>
+    :root {
+      --bg: #0B132B;
+      --surface: #1C2541;
+      --elev: #243154;
+      --border: #2F3E66;
+      --lamp: #F4D35E;
+      --amber: #EE964B;
+      --danger: #E63946;
+      --jade: #4ECDC4;
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    html, body {
+      margin: 0; padding: 0; min-height: 100%;
+      background: var(--bg); color: var(--text);
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      overscroll-behavior: none;
+    }
+    .app {
+      min-height: 100vh; max-width: 960px; margin: 0 auto;
+      padding: 12px 14px 20px; display: flex; flex-direction: column;
+      position: relative;
+    }
+    .halo {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(244,211,94,0.16), transparent 36%),
+        radial-gradient(circle at 88% 18%, rgba(238,150,75,0.11), transparent 38%),
+        radial-gradient(circle at 50% 95%, rgba(244,211,94,0.08), transparent 40%);
+    }
+    .siren { animation: siren 0.5s ease-in-out 2; }
+    @keyframes siren {
+      0%, 100% { box-shadow: inset 0 0 0 0 transparent; }
+      25% { box-shadow: inset 0 0 80px 18px rgba(230,57,70,0.52); }
+      75% { box-shadow: inset 0 0 80px 18px rgba(58,134,255,0.45); }
+    }
+    .shake { animation: shake 0.34s ease-out; }
+    @keyframes shake {
+      0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)}
+    }
+    .layer { position: relative; z-index: 1; }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; margin-bottom: 18px;
+    }
+    .brand { font-family: Georgia, serif; font-weight: 700; color: var(--lamp); font-size: 18px; }
+    .row { display: flex; align-items: center; gap: 8px; }
+    .btn-ghost {
+      background: var(--surface); border: 1px solid var(--border); color: var(--text);
+      padding: 8px 12px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .btn-primary {
+      background: var(--lamp); border: none; color: #0B132B;
+      padding: 13px 22px; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer;
+      box-shadow: 0 6px 20px rgba(244,211,94,0.25);
+    }
+    .btn-primary:disabled { background: var(--elev); color: #64748B; box-shadow: none; cursor: not-allowed; }
+    .btn-secondary {
+      background: var(--elev); border: 1px solid var(--border); color: var(--text);
+      padding: 11px 18px; border-radius: 12px; font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+    .hero { text-align: center; margin: 10px 0 22px; }
+    .hero h1 {
+      font-family: Georgia, serif; color: var(--lamp); font-size: clamp(32px, 7vw, 48px);
+      margin: 6px 0 8px; line-height: 1.1;
+    }
+    .hero p { color: #CBD5E1; font-size: 14px; margin: 0 auto; max-width: 520px; line-height: 1.5; }
+    .modes {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 16px;
+    }
+    .mode-card {
+      text-align: left; background: rgba(28,37,65,0.92); border: 1px solid var(--border);
+      border-radius: 16px; padding: 16px; color: var(--text); cursor: pointer; transition: 0.15s;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .mode-card.active {
+      border-color: var(--lamp); background: #1F2C52;
+      box-shadow: 0 0 22px rgba(244,211,94,0.18);
+    }
+    .mode-code { font-family: Georgia, serif; font-size: 28px; font-weight: 700; color: var(--lamp); }
+    .mode-title { font-size: 15px; font-weight: 700; margin-top: 4px; }
+    .mode-sub { font-size: 12px; color: var(--amber); margin-top: 2px; }
+    .mode-desc { font-size: 12.5px; color: #CBD5E1; line-height: 1.45; margin-top: 8px; }
+    .mode-meta {
+      margin-top: 12px; padding-top: 8px; border-top: 1px solid rgba(47,62,102,0.7);
+      font-size: 11px; color: var(--muted); display: flex; justify-content: space-between;
+    }
+    .goal-bar {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 14px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .goal-btn {
+      background: var(--bg); border: 1px solid var(--border); color: #CBD5E1;
+      padding: 8px 14px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .goal-btn.active { background: var(--lamp); color: #0B132B; border-color: var(--lamp); }
+    .hud {
+      background: rgba(28,37,65,0.95); border: 1px solid var(--border); border-radius: 14px;
+      padding: 10px 12px; margin-bottom: 10px;
+    }
+    .hud-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .hud-prog { font-family: monospace; font-size: 15px; font-weight: 700; color: var(--lamp); }
+    .alert-wrap { flex: 1 1 200px; min-width: 170px; }
+    .alert-label { display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 4px; color: #CBD5E1; }
+    .alert-track {
+      position: relative; height: 10px; border-radius: 99px; background: var(--bg);
+      border: 1px solid var(--border); overflow: hidden;
+    }
+    .alert-floor {
+      position: absolute; top: 0; bottom: 0; left: 0;
+      background: rgba(230,57,70,0.34); border-right: 1px solid rgba(230,57,70,0.8);
+    }
+    .alert-fill { position: relative; height: 100%; background: var(--jade); transition: width 0.12s; }
+    .hud-msg {
+      margin-top: 7px; padding-top: 6px; border-top: 1px solid rgba(47,62,102,0.6);
+      font-size: 12px; color: #CBD5E1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .canvas-box {
+      border: 1px solid var(--border); border-radius: 16px; overflow: hidden; background: #070C1D;
+    }
+    canvas { display: block; width: 100%; aspect-ratio: 1000 / 560; touch-action: none; }
+    .grid-6 {
+      display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px;
+      padding: 8px; border-radius: 16px; background: #091024; border: 1px solid var(--border);
+    }
+    .grid-5 {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;
+      padding: 8px; border-radius: 16px; background: #091024; border: 1px solid var(--border);
+    }
+    .cell {
+      position: relative; aspect-ratio: 1 / 1; border-radius: 10px; border: 1px solid #253257;
+      background: #141E38; color: var(--text); padding: 4px 3px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between; overflow: hidden;
+    }
+    .cell.road { background: #1D2842; border-color: #334155; }
+    .cell.player { border: 2px solid var(--lamp); background: #1E2B50; }
+    .cell.warn { border-color: var(--amber); background: #2B2437; }
+    .cell.danger { border-color: var(--danger); background: #361B2A; }
+    .cell-name {
+      font-size: 8.5px; line-height: 1.1; color: #CBD5E1; text-align: center;
+      width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .cell-badge { position: absolute; top: 3px; left: 4px; font-size: 11px; }
+    .cell-lantern {
+      position: absolute; top: 4px; right: 4px; width: 6px; height: 6px;
+      border-radius: 50%; background: var(--lamp); box-shadow: 0 0 6px var(--lamp);
+    }
+    .cell-icon { font-size: 20px; margin-top: 8px; line-height: 1; }
+    .action-bar {
+      margin-top: 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 50; background: rgba(7,12,29,0.84);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal {
+      width: 100%; max-width: 460px; max-height: 88vh; overflow-y: auto;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+      padding: 22px; text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,0.6);
+    }
+    .title-box {
+      margin-top: 14px; padding: 14px; border-radius: 12px;
+      background: rgba(11,19,43,0.78); border: 1px solid rgba(244,211,94,0.45);
+    }
+    .easter-box {
+      margin-top: 12px; padding: 14px; border-radius: 12px;
+      background: #332713; border: 1.5px solid var(--lamp);
+      box-shadow: 0 0 20px rgba(244,211,94,0.22);
+    }
+    .stats {
+      margin-top: 14px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
+    }
+    .stat { background: rgba(11,19,43,0.65); border-radius: 10px; padding: 10px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="halo"></div>
+  <div id="root" class="app layer"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var STORAGE_KEY = 'dao_chich_dai_hiep_progress_v1';
+      var EASTER_EGG_TITLE = 'Thanh Hóa mảnh đất anh hùng, 12 đôi dép mất cùng một đêm';
+
+      var HOUSES = [
+        'Hẻm Hoa Giấy','Nhà Cô Ba Tạp Hóa','Quán Trà Đá Đầu Ngõ','Tiệm Cắt Tóc Gió Lùa','Nhà Bác Tổ Trưởng','Sân Phơi Đêm Trăng',
+        'Ngõ Đèn Lồng Cũ','Nhà Chú Tư Sửa Xe','Xóm Giếng Đá','Tiệm Phở Đêm Khuya','Nhà Bà Ngoại Trồng Cau','Sân Đình Cổ Kính',
+        'Tiệm May Áo Dài Cũ','Quán Bún Đậu Mắm Tôm','Nhà Ông Sáu Chơi Cờ','Hẻm Gió Bấc','Nhà Thím Hai Bán Xôi','Tiệm Sách Cũ Góc Phố',
+        'Căn Nhà Mái Ngói Đỏ','Nhà Anh Bảy Nuôi Chim','Hẻm Đá Cuội','Tiệm Bánh Mì Nóng','Nhà Bác Năm Bảo Vệ','Sân Thượng Đón Gió',
+        'Nhà Cô Chín Giặt Ủi','Quán Cà Phê Vợt','Ngõ Cây Khế Ngọt','Nhà Chú Tám Thợ Mộc','Tiệm Tạp Hóa Đèn Dầu','Hẻm Lá Me Bay',
+        'Nhà Bà Tư Bán Chè','Tiệm Giày Cũ Bình Dân','Nhà Bác Ba Đánh Cá','Ngõ Trúc Xanh','Nhà Ông Tư Đọc Báo','Cổng Chào Cuối Xóm'
+      ];
+
+      var SLIPPERS = [
+        { name: 'Dép tổ ong', sym: '🩴' },
+        { name: 'Dép lào xanh', sym: '👟' },
+        { name: 'Sneaker trắng', sym: '👟' },
+        { name: 'Dép quai hậu', sym: '👡' },
+        { name: 'Dép cá mập', sym: '🩴' },
+        { name: 'Dép bông ấm', sym: '🥿' }
+      ];
+
+      var POCKETS = [
+        { name: 'Ví tiền', color: '#8D5B4C' },
+        { name: 'Điện thoại', color: '#38BDF8' },
+        { name: 'Nhẫn vàng', color: '#F4D35E' },
+        { name: 'Đồng hồ', color: '#CBD5E1' }
+      ];
+
+      var WIN_TITLES = {
+        '18': {
+          '6': ['Bàn Tay Gió Thoảng Phố Đêm', 'Sáu món gọn gàng, người đi đường vẫn tưởng đánh rơi ở quán trà đá.'],
+          '9': ['Nghệ Nhân Móc Ví Không Đổ Mồ Hôi', 'Camera quay ngang quay dọc cũng chỉ thấy bóng nón lá lướt qua.'],
+          '12': ['Huyền Thoại Hai Ngón Xuyên Màn Đêm', 'Mười hai món trong một chuyến dạo phố đêm rực ánh đèn vàng.']
+        },
+        '36': {
+          '9': ['Đôi Chân Trần Giữa Đêm Trường', 'Chín đôi dép êm ái biến mất trước khi gà xóm gáy canh ba.'],
+          '12': ['Ông Hoàng Tổ Ong Xóm Bóng Tối', 'Cả hẻm sáng hôm sau đồng loạt đi chân đất ra quán phở.'],
+          '18': ['Bóng Ma Kho Dép Cả Khu Phố', 'Mười tám đôi không thiếu một chiếc lẻ nào.']
+        },
+        'ASIAN': {
+          '3/6': ['Tân Binh Phố Cổ Hai Tay Đều Trội', 'Vừa kịp lướt tay giữa đường, vừa gọn gàng gom dép hai bên.'],
+          '6/12': ['Hiệp Sĩ Bóng Đêm Đa Năng Vô Đối', 'Đường phố lẫn xóm ngõ đều nằm gọn trong nhịp bước lén lút.'],
+          '9/18': ['Đại Tông Sư Ngõ Nhỏ Lẫm Liệt', 'Đỉnh cao song thủ toàn năng giữa đêm sương.']
+        }
+      };
+
+      var LOSE_TITLES = {
+        '18': [
+          ['Bàn Tay Vàng Trong Làng Bị Tóm', 'Chưa kịp rút tay thì chủ ví đã quay lại mời uống trà đắng.'],
+          ['Chạy Không Kịp Quần — Đồn Chờ Sẵn', 'Còi huýt vang cả ngã tư, đèn xe máy chiếu sáng như sân khấu hội làng.'],
+          ['Cầm Nhầm Ví Anh Dân Phòng', 'Pha xử lý táo bạo kết thúc bằng một biên bản dài hai trang.']
+        ],
+        '36': [
+          ['Chó Rượt Mất Cả Dép Nhà Mình', 'Chạy ra còn để quên luôn đôi dép lào làm tang vật.'],
+          ['Đèn Bật Sáng — Cười Trừ Đi Về', 'Ánh đèn cảm biến chiếu thẳng mặt, đành vờ cúi xuống buộc dây giày vô hình.'],
+          ['Bác Tổ Trưởng Ghi Sổ Nam Tào', 'Sáng mai họp tổ dân phố chắc chắn có tên bạn đầu bảng.']
+        ],
+        'ASIAN': [
+          ['Vừa Móc Ví Vừa Dẫm Dép — Tự Lộ', 'Song thủ quá nhanh khiến chính mình vấp ngay bậc thềm.'],
+          ['Chó Sủa Bên Trái, Dân Phòng Bên Phải', 'Chiến thuật bao vây không góc chết, đúng chuẩn độ khó huyền thoại châu Á.'],
+          ['Bỏ Nghề Về Bán Trà Đá Cho Lành', 'Kê ghế nhựa đầu ngõ bán hướng dương đỡ phải chạy trốn.']
+        ]
+      };
+      var TOTAL_TITLES = 19;
+
+      // --- Web Audio API Synthesizer ---
+      var audioCtx = null;
+      function getAudio() {
+        if (progress.muted) return null;
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        if (!audioCtx) audioCtx = new AC();
+        if (audioCtx.state === 'suspended') audioCtx.resume().catch(function () {});
+        return audioCtx;
+      }
+      function sfxClick() {
+        var c = getAudio(); if (!c) return;
+        var o = c.createOscillator(), g = c.createGain(), t = c.currentTime;
+        o.type = 'triangle'; o.frequency.setValueAtTime(520, t); o.frequency.exponentialRampToValueAtTime(280, t + 0.045);
+        g.gain.setValueAtTime(0.06, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+        o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.055);
+      }
+      function sfxStep() {
+        var c = getAudio(); if (!c) return;
+        var t = c.currentTime, len = Math.floor(c.sampleRate * 0.05);
+        var buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
+        for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.3));
+        var n = c.createBufferSource(); n.buffer = buf;
+        var f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 440;
+        var g = c.createGain(); g.gain.setValueAtTime(0.14, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.055);
+        n.connect(f); f.connect(g); g.connect(c.destination); n.start(t);
+      }
+      function sfxSteal() {
+        var c = getAudio(); if (!c) return;
+        var t = c.currentTime;
+        [659.25, 880, 1174.66].forEach(function (fq, idx) {
+          var o = c.createOscillator(), g = c.createGain();
+          o.type = 'sine'; o.frequency.setValueAtTime(fq, t + idx * 0.055);
+          g.gain.setValueAtTime(0.07, t + idx * 0.055); g.gain.exponentialRampToValueAtTime(0.001, t + idx * 0.055 + 0.16);
+          o.connect(g); g.connect(c.destination); o.start(t + idx * 0.055); o.stop(t + idx * 0.055 + 0.18);
+        });
+      }
+      function sfxDog() {
+        var c = getAudio(); if (!c) return;
+        var t = c.currentTime;
+        [0, 0.2].forEach(function (off) {
+          var o = c.createOscillator(), g = c.createGain(), f = c.createBiquadFilter();
+          o.type = 'sawtooth'; o.frequency.setValueAtTime(340, t + off); o.frequency.exponentialRampToValueAtTime(140, t + off + 0.14);
+          f.type = 'bandpass'; f.frequency.value = 680;
+          g.gain.setValueAtTime(0.12, t + off); g.gain.exponentialRampToValueAtTime(0.001, t + off + 0.15);
+          o.connect(f); f.connect(g); g.connect(c.destination); o.start(t + off); o.stop(t + off + 0.16);
+        });
+      }
+      function sfxSiren() {
+        var c = getAudio(); if (!c) return;
+        var t = c.currentTime, o = c.createOscillator(), g = c.createGain();
+        o.type = 'sawtooth';
+        o.frequency.setValueAtTime(640, t); o.frequency.linearRampToValueAtTime(980, t + 0.28);
+        o.frequency.linearRampToValueAtTime(640, t + 0.56); o.frequency.linearRampToValueAtTime(980, t + 0.84);
+        g.gain.setValueAtTime(0.075, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.88);
+        o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.9);
+      }
+      function sfxWin() {
+        var c = getAudio(); if (!c) return;
+        var t = c.currentTime;
+        [523.25, 659.25, 783.99, 1046.5].forEach(function (fq, i) {
+          var o = c.createOscillator(), g = c.createGain();
+          o.type = 'triangle'; o.frequency.setValueAtTime(fq, t + i * 0.11);
+          g.gain.setValueAtTime(0.09, t + i * 0.11); g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.11 + 0.3);
+          o.connect(g); g.connect(c.destination); o.start(t + i * 0.11); o.stop(t + i * 0.11 + 0.32);
+        });
+      }
+      function sfxLose() {
+        var c = getAudio(); if (!c) return;
+        var t = c.currentTime;
+        [392, 360, 330, 290].forEach(function (fq, i) {
+          var o = c.createOscillator(), g = c.createGain();
+          o.type = 'sawtooth'; o.frequency.setValueAtTime(fq, t + i * 0.2);
+          g.gain.setValueAtTime(0.07, t + i * 0.2); g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.2 + 0.22);
+          o.connect(g); g.connect(c.destination); o.start(t + i * 0.2); o.stop(t + i * 0.2 + 0.24);
+        });
+      }
+
+      // --- Persistence ---
+      function loadProgress() {
+        var def = { completed36: { '9': false, '12': false, '18': false }, completed18: {}, completedAsian: {}, easterEggUnlocked: false, unlockedTitles: [], muted: false };
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return def;
+          var p = JSON.parse(raw);
+          return Object.assign(def, p, { completed36: Object.assign(def.completed36, p.completed36 || {}) });
+        } catch (e) { return def; }
+      }
+      function saveProgress() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); } catch (e) {}
+      }
+
+      var progress = loadProgress();
+      var screen = 'HOME';
+      var mode = '36';
+      var goal18 = 6, goal36 = 9, goalAsian = { pick: 3, slippers: 6, label: '3/6' };
+      var paused = false;
+      var gameLoopTimer = null;
+      var rafId = null;
+      var resultData = null;
+
+      var root = document.getElementById('root');
+
+      function baselineOf(strikes) { return strikes <= 0 ? 0 : strikes === 1 ? 24 : 48; }
+      function sensOf(strikes) { return strikes <= 0 ? 1 : strikes === 1 ? 1.32 : 1.65; }
+      function fmtTime(sec) {
+        var s = Math.max(0, Math.floor(sec));
+        return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+      }
+      function clearLoops() {
+        if (gameLoopTimer) { clearInterval(gameLoopTimer); gameLoopTimer = null; }
+        if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+      }
+
+      window.__onAndroidBack = function () {
+        if (screen !== 'HOME') {
+          clearLoops();
+          screen = 'HOME';
+          paused = false;
+          render();
+          return true;
+        }
+        return false;
+      };
+      window.__onAndroidPause = function () {
+        if (screen === 'PLAYING') {
+          paused = true;
+          renderPauseOverlay();
+        }
+      };
+
+      function flashSiren() {
+        document.body.classList.remove('siren');
+        void document.body.offsetWidth;
+        document.body.classList.add('siren');
+      }
+
+      function finishGame(won, pickCount, slipperCount, strikesUsed, maxAlert, elapsed, reason) {
+        clearLoops();
+        if (won) sfxWin(); else sfxLose();
+
+        var gKey = mode === '18' ? String(goal18) : mode === '36' ? String(goal36) : goalAsian.label;
+        var earned = won
+          ? WIN_TITLES[mode][gKey]
+          : LOSE_TITLES[mode][Math.floor((pickCount + slipperCount + elapsed) % LOSE_TITLES[mode].length)];
+
+        var unlockedNow = false;
+        if (won) {
+          if (mode === '36') progress.completed36[gKey] = true;
+          if (mode === '18') progress.completed18[gKey] = true;
+          if (mode === 'ASIAN') progress.completedAsian[gKey] = true;
+        }
+        if (progress.unlockedTitles.indexOf(earned[0]) === -1) progress.unlockedTitles.push(earned[0]);
+        if (progress.completed36['9'] && progress.completed36['12'] && progress.completed36['18'] && !progress.easterEggUnlocked) {
+          progress.easterEggUnlocked = true;
+          unlockedNow = true;
+          if (progress.unlockedTitles.indexOf(EASTER_EGG_TITLE) === -1) progress.unlockedTitles.push(EASTER_EGG_TITLE);
+        }
+        saveProgress();
+
+        resultData = { won: won, gKey: gKey, pickCount: pickCount, slipperCount: slipperCount, strikesUsed: strikesUsed, maxAlert: Math.round(maxAlert), elapsed: elapsed, title: earned[0], sub: earned[1], reason: reason, unlockedNow: unlockedNow };
+        screen = 'RESULT';
+        render();
+      }
+
+      function renderHome() {
+        var c36 = (progress.completed36['9'] ? 1 : 0) + (progress.completed36['12'] ? 1 : 0) + (progress.completed36['18'] ? 1 : 0);
+        var goalsHtml = '';
+        if (mode === '18') {
+          [6, 9, 12].forEach(function (g) {
+            goalsHtml += '<button class="goal-btn ' + (goal18 === g ? 'active' : '') + '" data-g18="' + g + '">' + g + ' món đồ' + (progress.completed18[g] ? ' ✓' : '') + '</button>';
+          });
+        } else if (mode === '36') {
+          [9, 12, 18].forEach(function (g) {
+            goalsHtml += '<button class="goal-btn ' + (goal36 === g ? 'active' : '') + '" data-g36="' + g + '">' + g + ' đôi dép' + (progress.completed36[g] ? ' ✓' : '') + '</button>';
+          });
+        } else {
+          [{ pick: 3, slippers: 6, label: '3/6' }, { pick: 6, slippers: 12, label: '6/12' }, { pick: 9, slippers: 18, label: '9/18' }].forEach(function (g) {
+            goalsHtml += '<button class="goal-btn ' + (goalAsian.label === g.label ? 'active' : '') + '" data-ga="' + g.label + '">' + g.label + ' (ví/dép)' + (progress.completedAsian[g.label] ? ' ✓' : '') + '</button>';
+          });
+        }
+
+        root.innerHTML =
+          '<div class="topbar"><span class="brand">Đạo Chích Đại Hiệp</span>' +
+          '<div class="row"><button class="btn-ghost" id="btnTrophies">🏆 ' + progress.unlockedTitles.length + '/' + TOTAL_TITLES + '</button>' +
+          '<button class="btn-ghost" id="btnMute">' + (progress.muted ? '🔇 Tắt' : '🔊 Bật') + '</button></div></div>' +
+          '<div class="hero">' +
+            '<div style="font-size:44px">🥷</div>' +
+            '<h1>Đạo Chích Đại Hiệp</h1>' +
+            '<p>Đêm phố Việt Nam huyền bí và hài hước. Chọn độ khó, đặt mục tiêu rồi bắt đầu hành nghề.</p>' +
+          '</div>' +
+          '<div class="modes">' +
+            '<button class="mode-card ' + (mode === '18' ? 'active' : '') + '" data-mode="18"><div><div class="mode-code">18</div><div class="mode-title">Móc Túi</div><div class="mode-sub">Phố đi bộ đêm</div><div class="mode-desc">Chạm giữ 2 ngón (hoặc click giữ) vào túi đang sáng. Né camera, ổ gà và xe máy.</div></div><div class="mode-meta"><span>Đường phố đêm</span><span>' + Object.keys(progress.completed18).length + '/3 mốc</span></div></button>' +
+            '<button class="mode-card ' + (mode === '36' ? 'active' : '') + '" data-mode="36"><div><div class="mode-code">36</div><div class="mode-title">Trộm Dép</div><div class="mode-sub">Xóm ngõ 36 ngôi nhà</div><div class="mode-desc">Lưới 6x6 nhà Việt Nam. Nhặt dép tổ ong, sneaker và né chó sủa, đèn cảm biến.</div></div><div class="mode-meta"><span>Lưới 6 × 6</span><span>' + c36 + '/3 mốc ' + (progress.easterEggUnlocked ? '✨' : '🔒') + '</span></div></button>' +
+            '<button class="mode-card ' + (mode === 'ASIAN' ? 'active' : '') + '" data-mode="ASIAN"><div><div class="mode-code">ASIAN</div><div class="mode-title">Tổng Hợp</div><div class="mode-sub">Đường giữa & hai dãy nhà</div><div class="mode-desc">Lưới 5x5 kết hợp cả móc túi ở đường giữa lẫn trộm dép ở 2 dãy nhà hai bên.</div></div><div class="mode-meta"><span>Lưới 5 × 5</span><span>' + Object.keys(progress.completedAsian).length + '/3 mốc</span></div></button>' +
+          '</div>' +
+          '<div class="goal-bar">' +
+            '<div><div style="font-size:12px;color:#94A3B8;margin-bottom:6px">Mục tiêu chế độ ' + mode + '</div><div class="row" style="flex-wrap:wrap">' + goalsHtml + '</div></div>' +
+            '<button class="btn-primary" id="btnStart">Bắt đầu hành nghề</button>' +
+          '</div>' +
+          (progress.easterEggUnlocked ? '<div class="easter-box" style="text-align:center"><div style="font-size:11px;color:#F4D35E;font-weight:700">✨ Danh hiệu ẩn đã mở khóa</div><div style="font-family:Georgia,serif;font-size:15px;margin-top:4px">“' + EASTER_EGG_TITLE + '”</div></div>' : '');
+
+        document.getElementById('btnTrophies').onclick = function () {
+          sfxClick();
+          var pct = Math.round((progress.unlockedTitles.length / TOTAL_TITLES) * 100);
+          var winHtml = '';
+          ['18', '36', 'ASIAN'].forEach(function (m) {
+            Object.keys(WIN_TITLES[m]).forEach(function (gk) {
+              var info = WIN_TITLES[m][gk];
+              var ok = progress.unlockedTitles.indexOf(info[0]) !== -1;
+              winHtml += '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;padding:8px 10px;border-radius:9px;margin-top:6px;background:rgba(11,19,43,0.65);border:1px solid ' + (ok ? 'rgba(244,211,94,0.5)' : '#2F3E66') + '"><div><div style="font-size:12.5px;font-weight:700;color:' + (ok ? '#F4D35E' : '#94A3B8') + '">' + (ok ? info[0] : 'Chưa mở khóa') + '</div><div style="font-size:10.5px;color:#64748B">Chế độ ' + m + ' · Mốc ' + gk + '</div></div><span>' + (ok ? '✓' : '🔒') + '</span></div>';
+            });
+          });
+          var loseHtml = '';
+          ['18', '36', 'ASIAN'].forEach(function (m) {
+            LOSE_TITLES[m].forEach(function (info) {
+              var ok = progress.unlockedTitles.indexOf(info[0]) !== -1;
+              loseHtml += '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;padding:8px 10px;border-radius:9px;margin-top:6px;background:rgba(11,19,43,0.65);border:1px solid ' + (ok ? 'rgba(238,150,75,0.45)' : '#2F3E66') + '"><div><div style="font-size:12.5px;font-weight:700;color:' + (ok ? '#F8FAFC' : '#94A3B8') + '">' + (ok ? info[0] : 'Chưa mở khóa') + '</div><div style="font-size:10.5px;color:#64748B">Bị bắt 3 lần ở chế độ ' + m + '</div></div><span>' + (ok ? '✓' : '🔒') + '</span></div>';
+            });
+          });
+          var div = document.createElement('div');
+          div.className = 'modal-bg';
+          div.innerHTML = '<div class="modal"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="font-family:Georgia,serif;color:#F4D35E;margin:0">Sổ danh hiệu</h2><button class="btn-ghost" id="closeTrophy">Đóng</button></div>' +
+            '<div style="text-align:left;margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(11,19,43,0.75);border:1px solid #2F3E66"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px"><span>Tiến độ mở khóa</span><b style="color:#F4D35E">' + progress.unlockedTitles.length + '/' + TOTAL_TITLES + ' (' + pct + '%)</b></div><div style="height:8px;border-radius:99px;background:#1C2541;overflow:hidden"><div style="height:100%;width:' + pct + '%;background:#F4D35E"></div></div></div>' +
+            '<div class="' + (progress.easterEggUnlocked ? 'easter-box' : 'title-box') + '" style="text-align:left"><div style="font-size:11px;color:#F4D35E;font-weight:700">' + (progress.easterEggUnlocked ? '✨' : '🔒') + ' Danh hiệu ẩn (' + (progress.easterEggUnlocked ? 1 : 0) + '/1)</div><div style="font-size:12.5px;margin-top:4px">' + (progress.easterEggUnlocked ? '“' + EASTER_EGG_TITLE + '”' : 'Hoàn thành đủ cả 3 mốc 9, 12 và 18 đôi dép ở chế độ 36 để mở khóa.') + '</div></div>' +
+            '<div style="text-align:left;font-size:11.5px;color:#94A3B8;font-weight:700;margin-top:14px">Chiến thắng (9 danh hiệu)</div>' + winHtml +
+            '<div style="text-align:left;font-size:11.5px;color:#94A3B8;font-weight:700;margin-top:14px">Bị bắt (9 danh hiệu)</div>' + loseHtml +
+            '</div>';
+          document.body.appendChild(div);
+          document.getElementById('closeTrophy').onclick = function () { sfxClick(); div.remove(); };
+        };
+        document.getElementById('btnMute').onclick = function () {
+          progress.muted = !progress.muted; saveProgress(); if (!progress.muted) sfxClick(); renderHome();
+        };
+        root.querySelectorAll('[data-mode]').forEach(function (el) {
+          el.onclick = function () { sfxClick(); mode = el.getAttribute('data-mode'); renderHome(); };
+        });
+        root.querySelectorAll('[data-g18]').forEach(function (el) {
+          el.onclick = function () { sfxClick(); goal18 = Number(el.getAttribute('data-g18')); renderHome(); };
+        });
+        root.querySelectorAll('[data-g36]').forEach(function (el) {
+          el.onclick = function () { sfxClick(); goal36 = Number(el.getAttribute('data-g36')); renderHome(); };
+        });
+        root.querySelectorAll('[data-ga]').forEach(function (el) {
+          el.onclick = function () {
+            sfxClick();
+            var lbl = el.getAttribute('data-ga');
+            var pts = lbl.split('/');
+            goalAsian = { pick: Number(pts[0]), slippers: Number(pts[1]), label: lbl };
+            renderHome();
+          };
+        });
+        document.getElementById('btnStart').onclick = function () {
+          sfxClick(); paused = false; screen = 'PLAYING'; render();
+        };
+      }
+
+      function hudHtml(progText, alert, base, strikesLeft, elapsed, msg) {
+        var hearts = '';
+        for (var i = 0; i < 3; i++) hearts += i < strikesLeft ? '❤️' : '🖤';
+        var col = alert < 35 ? '#4ECDC4' : alert < 65 ? '#F4D35E' : alert < 88 ? '#EE964B' : '#E63946';
+        var lbl = alert < 35 ? 'An toàn' : alert < 65 ? 'Nghi ngờ' : alert < 88 ? 'Căng thẳng' : 'Báo động!';
+        return '<div class="hud"><div class="hud-top">' +
+          '<div><div style="font-size:11px;color:#94A3B8">Chế độ ' + mode + ' · ' + fmtTime(elapsed) + '</div><div class="hud-prog">' + progText + '</div></div>' +
+          '<div class="alert-wrap"><div class="alert-label"><span>Cảnh giác · <b>' + lbl + '</b></span><span>' + Math.round(alert) + '%' + (base > 0 ? ' (nền ' + base + '%)' : '') + '</span></div>' +
+          '<div class="alert-track"><div class="alert-floor" style="width:' + base + '%"></div><div class="alert-fill" style="width:' + Math.min(100, alert) + '%;background:' + col + '"></div></div></div>' +
+          '<div class="row"><span>' + hearts + '</span>' +
+          '<button class="btn-ghost" id="hudMute">' + (progress.muted ? '🔇' : '🔊') + '</button>' +
+          '<button class="btn-ghost" id="hudPause">' + (paused ? '▶️' : '⏸️') + '</button>' +
+          '<button class="btn-ghost" id="hudHome">🏠</button></div></div>' +
+          '<div class="hud-msg">' + msg + '</div></div>';
+      }
+
+      function bindHudButtons() {
+        var m = document.getElementById('hudMute');
+        var p = document.getElementById('hudPause');
+        var h = document.getElementById('hudHome');
+        if (m) m.onclick = function () { progress.muted = !progress.muted; saveProgress(); m.textContent = progress.muted ? '🔇' : '🔊'; };
+        if (p) p.onclick = function () { sfxClick(); paused = !paused; renderPauseOverlay(); };
+        if (h) h.onclick = function () { sfxClick(); clearLoops(); paused = false; screen = 'HOME'; render(); };
+      }
+
+      function renderPauseOverlay() {
+        var old = document.getElementById('pauseModal');
+        if (old) old.remove();
+        if (!paused) return;
+        var div = document.createElement('div');
+        div.id = 'pauseModal';
+        div.className = 'modal-bg';
+        div.innerHTML = '<div class="modal"><h2 style="font-family:Georgia,serif;color:#F4D35E;margin:0 0 8px">Tạm dừng</h2><p style="color:#CBD5E1;font-size:13px">Nép tạm dưới hiên nhà nghỉ lấy hơi.</p>' +
+          '<div style="display:flex;flex-direction:column;gap:8px;margin-top:16px">' +
+          '<button class="btn-primary" id="resumeBtn">Tiếp tục</button>' +
+          '<button class="btn-secondary" id="homeBtn">Về trang chủ</button></div></div>';
+        document.body.appendChild(div);
+        document.getElementById('resumeBtn').onclick = function () { sfxClick(); paused = false; renderPauseOverlay(); };
+        document.getElementById('homeBtn').onclick = function () { sfxClick(); paused = false; clearLoops(); div.remove(); screen = 'HOME'; render(); };
+      }
+
+      // --- Mode 18: Pickpocket Street ---
+      function startMode18() {
+        root.innerHTML = '<div id="hudSlot"></div><div class="canvas-box"><canvas id="c18" width="1000" height="560"></canvas></div>' +
+          '<div class="action-bar"><span style="font-size:12px;color:#CBD5E1">Chạm giữ 2 ngón (hoặc click giữ) vào vòng tròn sáng · Mũi tên / Space</span>' +
+          '<button class="btn-primary" id="holdPick18" style="padding:10px 18px;font-size:13px">Giữ để móc túi</button></div>';
+
+        var canvas = document.getElementById('c18');
+        var ctx = canvas.getContext('2d');
+        var lanes = [275, 365, 458];
+        var st = {
+          alert: 0, maxAlert: 0, strikes: 0, pick: 0, elapsed: 0, invuln: 0,
+          px: 480, tx: 480, lane: 1, camX: 500, camDir: 1, holdKey: false,
+          activeId: null, pointers: 0, msg: 'Tiến lại gần người đi đường rồi giữ để móc túi!',
+          peds: [], obs: [{ lane: 0, x: 310 }, { lane: 2, x: 670 }], nextId: 1, spawnT: 0.5
+        };
+        function spawnPed(ix) {
+          var dir = Math.random() > 0.5 ? 1 : -1;
+          st.peds.push({
+            id: st.nextId++, lane: Math.floor(Math.random() * 3),
+            x: ix !== undefined ? ix : (dir === 1 ? -60 : 1060),
+            dir: dir, speed: 46 + Math.random() * 26,
+            item: POCKETS[Math.floor(Math.random() * POCKETS.length)],
+            stolen: false, state: 'walk', timer: 3.5 + Math.random() * 3, prog: 0
+          });
+        }
+        spawnPed(220); spawnPed(520); spawnPed(760);
+
+        function caught(reason) {
+          if (st.invuln > 0) return;
+          st.strikes++; st.invuln = 1.8; st.holdKey = false; st.activeId = null;
+          st.peds.forEach(function (p) { p.prog = 0; });
+          sfxSiren(); flashSiren(); st.msg = reason;
+          if (st.strikes >= 3) { finishGame(false, st.pick, 0, st.strikes, st.maxAlert, st.elapsed, reason); return; }
+          st.alert = Math.max(baselineOf(st.strikes), st.alert * 0.4);
+        }
+        function addAlert(d, reason) {
+          st.alert = Math.min(100, st.alert + d * sensOf(st.strikes));
+          if (st.alert > st.maxAlert) st.maxAlert = st.alert;
+          if (st.alert >= 100) caught(reason);
+        }
+
+        function onDown(e) {
+          if (paused) return;
+          getAudio();
+          var r = canvas.getBoundingClientRect();
+          var wx = ((e.clientX - r.left) / r.width) * 1000;
+          var wy = ((e.clientY - r.top) / r.height) * 560;
+          st.pointers++;
+          var best = null, bd = 115;
+          st.peds.forEach(function (p) {
+            if (p.stolen) return;
+            var d = Math.hypot(wx - p.x, wy - (lanes[p.lane] - 24));
+            if (d < bd) { bd = d; best = p; }
+          });
+          if (best) { st.activeId = best.id; st.tx = best.x - best.dir * 32; st.lane = best.lane; }
+          else {
+            st.tx = Math.max(46, Math.min(954, wx));
+            var minD = 999;
+            lanes.forEach(function (ly, idx) { if (Math.abs(wy - ly) < minD) { minD = Math.abs(wy - ly); st.lane = idx; } });
+            sfxStep();
+          }
+        }
+        function onUp() { st.pointers = Math.max(0, st.pointers - 1); if (st.pointers === 0) st.activeId = null; }
+        canvas.addEventListener('pointerdown', onDown);
+        canvas.addEventListener('pointerup', onUp);
+        canvas.addEventListener('pointercancel', onUp);
+
+        var btn = document.getElementById('holdPick18');
+        btn.onpointerdown = function () { getAudio(); st.holdKey = true; };
+        btn.onpointerup = btn.onpointerleave = btn.onpointercancel = function () { st.holdKey = false; };
+
+        var last = performance.now(), hudT = 0;
+        function tick(now) {
+          if (screen !== 'PLAYING' || mode !== '18') return;
+          var dt = Math.min(0.05, (now - last) / 1000); last = now;
+          if (!paused) {
+            st.elapsed += dt;
+            if (st.invuln > 0) st.invuln -= dt;
+            st.px += (st.tx - st.px) * Math.min(1, dt * 10);
+            st.camX += st.camDir * (105 + st.strikes * 18) * dt;
+            if (st.camX > 880) st.camDir = -1; if (st.camX < 120) st.camDir = 1;
+            st.spawnT -= dt;
+            if (st.spawnT <= 0 && st.peds.length < 6) { spawnPed(); st.spawnT = 1.9; }
+            var base = baselineOf(st.strikes);
+            if (st.alert > base) st.alert = Math.max(base, st.alert - dt * 2.2);
+
+            var holding = st.activeId !== null || st.holdKey;
+            var target = st.activeId !== null
+              ? st.peds.find(function (p) { return p.id === st.activeId && !p.stolen; })
+              : (st.holdKey ? st.peds.find(function (p) { return !p.stolen && p.lane === st.lane && Math.abs(p.x - st.px) < 110; }) : null);
+
+            st.peds = st.peds.filter(function (p) {
+              if (p.state === 'walk') {
+                p.x += p.dir * p.speed * dt; p.timer -= dt;
+                if (p.timer <= 0 && p.x > 120 && p.x < 880) { p.state = 'warn'; p.timer = 0.85; }
+              } else if (p.state === 'warn') {
+                p.timer -= dt; if (p.timer <= 0) { p.state = 'look'; p.timer = 1.0; }
+              } else {
+                p.timer -= dt; if (p.timer <= 0) { p.state = 'walk'; p.timer = 3.5 + Math.random() * 3; }
+              }
+
+              if (target && p.id === target.id && holding) {
+                if (p.state === 'look') { caught('Chủ ví quay lại bắt quả tang!'); return true; }
+                if (Math.abs(st.px - st.camX) < 55) addAlert(32 * dt, 'Camera an ninh quét trúng!');
+                p.prog += dt * (st.pointers >= 2 ? 1.35 : 1.0);
+                if (p.prog >= 1) {
+                  p.stolen = true; p.prog = 0; st.activeId = null; st.pick++; sfxSteal();
+                  st.msg = 'Đã rút gọn ' + p.item.name + '!';
+                  addAlert(7.5, 'Cả phố nghi ngờ!');
+                  if (st.pick >= goal18) { finishGame(true, st.pick, 0, st.strikes, st.maxAlert, st.elapsed, 'Hoàn thành phi vụ móc túi!'); return false; }
+                }
+              } else { p.prog = Math.max(0, p.prog - dt * 1.5); }
+              return p.x > -100 && p.x < 1100;
+            });
+          }
+
+          // Render street
+          ctx.fillStyle = '#070C1D'; ctx.fillRect(0, 0, 1000, 224);
+          ctx.fillStyle = '#18223D'; ctx.fillRect(0, 224, 1000, 336);
+          ctx.fillStyle = '#F4D35E'; ctx.beginPath(); ctx.arc(845, 72, 20, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#070C1D'; ctx.beginPath(); ctx.arc(854, 66, 17, 0, Math.PI * 2); ctx.fill();
+          [160, 500, 840].forEach(function (lx) {
+            ctx.fillStyle = '#0F172A'; ctx.fillRect(lx - 3, 100, 6, 125);
+            var g = ctx.createLinearGradient(lx, 108, lx, 360);
+            g.addColorStop(0, 'rgba(244,211,94,0.28)'); g.addColorStop(1, 'rgba(244,211,94,0)');
+            ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(lx, 108); ctx.lineTo(lx + 115, 360); ctx.lineTo(lx - 115, 360); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = '#F4D35E'; ctx.beginPath(); ctx.arc(lx, 108, 6, 0, Math.PI * 2); ctx.fill();
+          });
+          // Camera beam
+          ctx.fillStyle = 'rgba(230,57,70,0.16)';
+          ctx.beginPath(); ctx.moveTo(500, 120); ctx.lineTo(st.camX - 68, 540); ctx.lineTo(st.camX + 68, 540); ctx.closePath(); ctx.fill();
+          // Potholes
+          st.obs.forEach(function (o) {
+            ctx.fillStyle = '#070B19'; ctx.beginPath(); ctx.ellipse(o.x, lanes[o.lane] + 10, 26, 10, 0, 0, Math.PI * 2); ctx.fill();
+          });
+          // Pedestrians
+          st.peds.forEach(function (p) {
+            var py = lanes[p.lane];
+            ctx.fillStyle = '#4A6FA5'; ctx.fillRect(p.x - 13, py - 38, 26, 36);
+            ctx.fillStyle = '#E8C5A0'; ctx.beginPath(); ctx.arc(p.x, py - 50, 11, 0, Math.PI * 2); ctx.fill();
+            if (p.state === 'warn' || p.state === 'look') {
+              ctx.fillStyle = p.state === 'look' ? '#E63946' : '#F4D35E';
+              ctx.font = 'bold 20px system-ui'; ctx.textAlign = 'center';
+              ctx.fillText(p.state === 'look' ? '!!' : '?', p.x, py - 68);
+            }
+            if (!p.stolen) {
+              var kx = p.x - p.dir * 16, ky = py - 18;
+              ctx.strokeStyle = p.state === 'look' ? '#E63946' : '#F4D35E';
+              ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(kx, ky, 16, 0, Math.PI * 2); ctx.stroke();
+              if (p.prog > 0) {
+                ctx.strokeStyle = '#4ECDC4'; ctx.lineWidth = 4;
+                ctx.beginPath(); ctx.arc(kx, ky, 22, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * p.prog); ctx.stroke();
+              }
+              ctx.fillStyle = p.item.color; ctx.beginPath(); ctx.arc(kx, ky, 6, 0, Math.PI * 2); ctx.fill();
+            }
+          });
+          // Player thief
+          var py = lanes[st.lane];
+          ctx.fillStyle = '#0B132B'; ctx.strokeStyle = '#F4D35E'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(st.px - 16, py + 12); ctx.quadraticCurveTo(st.px, py - 40, st.px + 16, py + 12); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(st.px - 22, py - 38); ctx.lineTo(st.px, py - 58); ctx.lineTo(st.px + 22, py - 38); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+          if (now - hudT > 120) {
+            hudT = now;
+            var slot = document.getElementById('hudSlot');
+            if (slot) { slot.innerHTML = hudHtml(st.pick + '/' + goal18 + ' món', st.alert, baselineOf(st.strikes), 3 - st.strikes, st.elapsed, st.msg); bindHudButtons(); }
+          }
+          rafId = requestAnimationFrame(tick);
+        }
+        rafId = requestAnimationFrame(tick);
+      }
+
+      // --- Mode 36: 6x6 Vietnamese Houses ---
+      function startMode36() {
+        var cells = HOUSES.map(function (name, i) {
+          return { i: i, r: Math.floor(i / 6), c: i % 6, name: name, lantern: i % 2 === 0, slipper: null, stolen: false, haz: 'none', phase: 'calm', timer: 3 + Math.random() * 4 };
+        });
+        var idxs = cells.map(function (x) { return x.i; }).filter(function (i) { return i !== 14; });
+        idxs.sort(function () { return Math.random() - 0.5; });
+        idxs.slice(0, Math.min(30, goal36 + 6)).forEach(function (i, k) { cells[i].slipper = SLIPPERS[k % SLIPPERS.length]; });
+        idxs.slice(0, 5).forEach(function (i) { cells[i].haz = 'dog'; });
+        idxs.slice(5, 10).forEach(function (i) { cells[i].haz = 'light'; });
+        idxs.slice(10, 14).forEach(function (i) { cells[i].haz = 'door'; });
+        cells.forEach(function (cell) {
+          if (!cell.slipper) {
+            cell.haz = 'caretaker';
+            cell.phase = 'calm';
+            cell.timer = cell.i === 14 ? 6.5 : 2.2 + Math.random() * 3.4;
+          }
+        });
+
+        var st = { r: 2, c: 2, alert: 0, maxAlert: 0, strikes: 0, got: 0, elapsed: 0, invuln: 0, msg: 'Chạm ô kề bên để bước tới · Nhà không dép có người trông nhà!' };
+
+        function caught(reason) {
+          if (st.invuln > 0) return;
+          st.strikes++; st.invuln = 1.6; sfxSiren(); flashSiren(); st.msg = reason;
+          if (st.strikes >= 3) { finishGame(false, 0, st.got, st.strikes, st.maxAlert, st.elapsed, reason); return; }
+          st.alert = Math.max(baselineOf(st.strikes), st.alert * 0.42);
+        }
+        function addAlert(d, reason) {
+          st.alert = Math.min(100, st.alert + d * sensOf(st.strikes));
+          if (st.alert > st.maxAlert) st.maxAlert = st.alert;
+          if (st.alert >= 100) caught(reason);
+        }
+        function steal() {
+          var cell = cells[st.r * 6 + st.c];
+          if (!cell.slipper || cell.stolen) return;
+          if (cell.haz !== 'none' && cell.phase === 'active') { caught('Bị phát hiện ngay trước hiên ' + cell.name + '!'); draw(); return; }
+          cell.stolen = true; st.got++; sfxSteal(); st.msg = 'Đã lấy ' + cell.slipper.name + ' tại ' + cell.name;
+          addAlert(6.2, 'Lấy dép làm động cả xóm!');
+          if (st.got >= goal36) { finishGame(true, 0, st.got, st.strikes, st.maxAlert, st.elapsed, 'Hoàn thành phi vụ trộm dép!'); return; }
+          draw();
+        }
+        function move(r, c) {
+          if (paused) return;
+          var dist = Math.abs(st.r - r) + Math.abs(st.c - c);
+          if (dist === 0) { steal(); return; }
+          if (dist !== 1) return;
+          sfxStep(); st.r = r; st.c = c;
+          var cell = cells[r * 6 + c]; st.msg = cell.name;
+          if (cell.haz === 'dog') { sfxDog(); if (cell.phase === 'active') caught('Chó nhà ' + cell.name + ' sủa!'); else addAlert(9, 'Chó sủa!'); }
+          else if (cell.haz === 'light' && cell.phase === 'active') addAlert(24, 'Đèn cảm biến bật sáng!');
+          else if (cell.haz === 'door' && cell.phase === 'active') caught('Người nhà ' + cell.name + ' mở cửa!');
+          else if (cell.haz === 'caretaker') {
+            if (cell.phase === 'active') caught('Người trông nhà ' + cell.name + ' bắt gặp!');
+            else if (cell.phase === 'warn') { addAlert(10, 'Người trông nhà đang tỉnh giấc!'); st.msg = 'Cẩn thận! Người trông nhà ' + cell.name + ' đang ngó ra!'; }
+            else st.msg = 'Nhà không có dép · Có người trông đang ngủ gật!';
+          }
+          draw();
+        }
+        function draw() {
+          var cur = cells[st.r * 6 + st.c];
+          var canSteal = cur.slipper && !cur.stolen;
+          var gHtml = cells.map(function (c) {
+            var isP = c.r === st.r && c.c === st.c;
+            var cls = 'cell' + (isP ? ' player' : c.phase === 'active' ? ' danger' : c.phase === 'warn' ? ' warn' : '');
+            var badge = c.haz === 'dog' ? '🐕' : c.haz === 'light' ? '💡' : c.haz === 'door' ? '🚪' : (isP && c.haz === 'caretaker' ? '👀' : '');
+            var ico = isP ? '🥷' : (c.slipper && !c.stolen ? c.slipper.sym : (c.haz === 'caretaker' ? (c.phase === 'active' ? '😠' : c.phase === 'warn' ? '👀' : '😴') : '·'));
+            return '<button class="' + cls + '" data-idx="' + c.i + '">' +
+              (badge ? '<span class="cell-badge">' + badge + '</span>' : '') +
+              (c.lantern ? '<span class="cell-lantern"></span>' : '') +
+              '<div class="cell-icon">' + ico + '</div>' +
+              '<span class="cell-name">' + c.name + '</span></button>';
+          }).join('');
+          root.innerHTML = hudHtml(st.got + '/' + goal36 + ' đôi', st.alert, baselineOf(st.strikes), 3 - st.strikes, st.elapsed, st.msg) +
+            '<div class="grid-6">' + gHtml + '</div>' +
+            '<div class="action-bar"><span style="font-size:12px;color:#CBD5E1">' + cur.name + '</span>' +
+            '<button class="btn-primary" id="stealBtn" ' + (canSteal ? '' : 'disabled') + ' style="padding:10px 18px;font-size:13px">' + (canSteal ? 'Nhặt đôi dép' : (cur.haz === 'caretaker' ? 'Có người trông' : 'Chưa có dép')) + '</button></div>';
+          bindHudButtons();
+          root.querySelectorAll('[data-idx]').forEach(function (b) {
+            b.onclick = function () { var i = Number(b.getAttribute('data-idx')); move(Math.floor(i / 6), i % 6); };
+          });
+          document.getElementById('stealBtn').onclick = steal;
+        }
+        draw();
+        gameLoopTimer = setInterval(function () {
+          if (paused || screen !== 'PLAYING' || mode !== '36') return;
+          var dt = 0.25; st.elapsed += dt; if (st.invuln > 0) st.invuln -= dt;
+          var base = baselineOf(st.strikes); if (st.alert > base) st.alert = Math.max(base, st.alert - dt * 2.1);
+          cells.forEach(function (c) {
+            if (c.haz === 'none') return;
+            c.timer -= dt * (1 + st.strikes * 0.16);
+            if (c.timer <= 0) {
+              if (c.phase === 'calm') { c.phase = 'warn'; c.timer = c.haz === 'caretaker' ? 1.15 : 1.3; }
+              else if (c.phase === 'warn') {
+                c.phase = 'active'; c.timer = c.haz === 'caretaker' ? 1.85 : 1.9;
+                if (c.r === st.r && c.c === st.c) {
+                  if (c.haz === 'light') addAlert(24, 'Đèn bật sáng!');
+                  else if (c.haz === 'caretaker') caught('Người trông nhà ' + c.name + ' bắt quả tang!');
+                  else caught('Bị phát hiện tại ' + c.name + '!');
+                }
+              } else { c.phase = 'calm'; c.timer = c.haz === 'caretaker' ? (2.6 + Math.random() * 2.8) : (3.2 + Math.random() * 3.5); }
+            }
+          });
+          draw();
+        }, 250);
+      }
+
+      // --- Mode ASIAN: 5x5 Hybrid ---
+      function startModeAsian() {
+        var cells = [], hi = 0;
+        for (var r = 0; r < 5; r++) {
+          for (var c = 0; c < 5; c++) {
+            var isRoad = c === 2;
+            cells.push({
+              i: r * 5 + c, r: r, c: c, isRoad: isRoad, name: isRoad ? 'Đường giữa' : HOUSES[hi++],
+              slipper: null, stolen: false, haz: 'none', phase: 'calm', timer: 3 + Math.random() * 3,
+              hasPed: isRoad && (r === 0 || r === 2 || r === 4), pedState: 'walk', pedTimer: 3 + Math.random() * 2
+            });
+          }
+        }
+        var hList = cells.filter(function (x) { return !x.isRoad; });
+        hList.sort(function () { return Math.random() - 0.5; });
+        hList.slice(0, Math.min(20, Math.max(goalAsian.slippers + 2, 12))).forEach(function (x, k) { x.slipper = SLIPPERS[k % SLIPPERS.length]; });
+        hList.slice(0, 3).forEach(function (x) { x.haz = 'dog'; });
+        hList.slice(3, 5).forEach(function (x) { x.haz = 'light'; });
+        hList.slice(5, 7).forEach(function (x) { x.haz = 'door'; });
+
+        var st = { r: 2, c: 2, alert: 0, maxAlert: 0, strikes: 0, pick: 0, slip: 0, elapsed: 0, invuln: 0, msg: 'Giữa đường móc túi · Hai bên trộm dép!' };
+
+        function caught(reason) {
+          if (st.invuln > 0) return;
+          st.strikes++; st.invuln = 1.6; sfxSiren(); flashSiren(); st.msg = reason;
+          if (st.strikes >= 3) { finishGame(false, st.pick, st.slip, st.strikes, st.maxAlert, st.elapsed, reason); return; }
+          st.alert = Math.max(baselineOf(st.strikes), st.alert * 0.42);
+        }
+        function addAlert(d, reason) {
+          st.alert = Math.min(100, st.alert + d * sensOf(st.strikes));
+          if (st.alert > st.maxAlert) st.maxAlert = st.alert;
+          if (st.alert >= 100) caught(reason);
+        }
+        function act() {
+          var cell = cells[st.r * 5 + st.c];
+          if (cell.isRoad) {
+            if (!cell.hasPed) return;
+            if (cell.pedState === 'look') { caught('Người đi đường quay lại bắt quả tang!'); draw(); return; }
+            cell.hasPed = false; st.pick++; sfxSteal(); st.msg = 'Móc túi thành công!'; addAlert(8, 'Cả phố nghi ngờ!');
+          } else {
+            if (!cell.slipper || cell.stolen) return;
+            if (cell.haz !== 'none' && cell.phase === 'active') { caught('Bị phát hiện tại ' + cell.name + '!'); draw(); return; }
+            cell.stolen = true; st.slip++; sfxSteal(); st.msg = 'Đã nhặt ' + cell.slipper.name; addAlert(6.5, 'Động cả hai dãy nhà!');
+          }
+          if (st.pick >= goalAsian.pick && st.slip >= goalAsian.slippers) {
+            finishGame(true, st.pick, st.slip, st.strikes, st.maxAlert, st.elapsed, 'Hoàn thành chế độ ASIAN!'); return;
+          }
+          draw();
+        }
+        function move(r, c) {
+          if (paused) return;
+          var dist = Math.abs(st.r - r) + Math.abs(st.c - c);
+          if (dist === 0) { act(); return; }
+          if (dist !== 1) return;
+          sfxStep(); st.r = r; st.c = c;
+          var cell = cells[r * 5 + c]; st.msg = cell.name;
+          if (!cell.isRoad && cell.haz === 'dog') { sfxDog(); if (cell.phase === 'active') caught('Chó sủa!'); else addAlert(9, 'Chó sủa!'); }
+          else if (!cell.isRoad && cell.haz === 'light' && cell.phase === 'active') addAlert(24, 'Đèn cảm biến!');
+          else if (!cell.isRoad && cell.haz === 'door' && cell.phase === 'active') caught('Chủ nhà mở cửa!');
+          draw();
+        }
+        function draw() {
+          var cur = cells[st.r * 5 + st.c];
+          var canAct = cur.isRoad ? cur.hasPed : (cur.slipper && !cur.stolen);
+          var gHtml = cells.map(function (c) {
+            var isP = c.r === st.r && c.c === st.c;
+            var danger = c.phase === 'active' || c.pedState === 'look';
+            var warn = c.phase === 'warn' || c.pedState === 'warn';
+            var cls = 'cell' + (c.isRoad ? ' road' : '') + (isP ? ' player' : danger ? ' danger' : warn ? ' warn' : '');
+            var badge = c.isRoad ? (c.hasPed ? (c.pedState === 'look' ? '!!' : c.pedState === 'warn' ? '?' : '●') : '') : (c.haz === 'dog' ? '🐕' : c.haz === 'light' ? '💡' : c.haz === 'door' ? '🚪' : '');
+            var ico = isP ? '🥷' : c.isRoad ? (c.hasPed ? '💼' : '·') : (c.slipper && !c.stolen ? c.slipper.sym : '·');
+            return '<button class="' + cls + '" data-i="' + c.i + '">' +
+              (badge ? '<span class="cell-badge">' + badge + '</span>' : '') +
+              '<div class="cell-icon">' + ico + '</div>' +
+              '<span class="cell-name">' + c.name + '</span></button>';
+          }).join('');
+          root.innerHTML = hudHtml(st.pick + '/' + goalAsian.pick + ' ví · ' + st.slip + '/' + goalAsian.slippers + ' dép', st.alert, baselineOf(st.strikes), 3 - st.strikes, st.elapsed, st.msg) +
+            '<div class="grid-5">' + gHtml + '</div>' +
+            '<div class="action-bar"><span style="font-size:12px;color:#CBD5E1">' + cur.name + '</span>' +
+            '<button class="btn-primary" id="actBtn" ' + (canAct ? '' : 'disabled') + ' style="padding:10px 18px;font-size:13px">' + (cur.isRoad ? (canAct ? 'Móc túi' : 'Chờ khách') : (canAct ? 'Nhặt dép' : 'Không có dép')) + '</button></div>';
+          bindHudButtons();
+          root.querySelectorAll('[data-i]').forEach(function (b) {
+            b.onclick = function () { var i = Number(b.getAttribute('data-i')); move(Math.floor(i / 5), i % 5); };
+          });
+          document.getElementById('actBtn').onclick = act;
+        }
+        draw();
+        gameLoopTimer = setInterval(function () {
+          if (paused || screen !== 'PLAYING' || mode !== 'ASIAN') return;
+          var dt = 0.25; st.elapsed += dt; if (st.invuln > 0) st.invuln -= dt;
+          var base = baselineOf(st.strikes); if (st.alert > base) st.alert = Math.max(base, st.alert - dt * 2.1);
+          cells.forEach(function (c) {
+            if (c.isRoad) {
+              if (!c.hasPed && Math.random() < 0.08) { c.hasPed = true; c.pedState = 'walk'; c.pedTimer = 3; }
+              else if (c.hasPed) {
+                c.pedTimer -= dt;
+                if (c.pedTimer <= 0) {
+                  if (c.pedState === 'walk') { c.pedState = 'warn'; c.pedTimer = 0.9; }
+                  else if (c.pedState === 'warn') { c.pedState = 'look'; c.pedTimer = 1.1; }
+                  else { c.pedState = 'walk'; c.pedTimer = 2.8; }
+                }
+              }
+            } else if (c.haz !== 'none') {
+              c.timer -= dt * (1 + st.strikes * 0.16);
+              if (c.timer <= 0) {
+                if (c.phase === 'calm') { c.phase = 'warn'; c.timer = 1.3; }
+                else if (c.phase === 'warn') {
+                  c.phase = 'active'; c.timer = 1.8;
+                  if (c.r === st.r && c.c === st.c) {
+                    if (c.haz === 'light') addAlert(24, 'Đèn bật sáng!');
+                    else caught('Bị phát hiện tại ' + c.name + '!');
+                  }
+                } else { c.phase = 'calm'; c.timer = 3.2 + Math.random() * 3.5; }
+              }
+            }
+          });
+          draw();
+        }, 250);
+      }
+
+      function renderResult() {
+        var r = resultData;
+        root.innerHTML =
+          '<div class="modal-bg"><div class="modal">' +
+          '<div style="font-size:12px;color:#94A3B8">Chế độ ' + mode + ' · Mục tiêu ' + r.gKey + '</div>' +
+          '<h2 style="font-family:Georgia,serif;font-size:28px;margin:8px 0 6px;color:' + (r.won ? '#F4D35E' : '#FF8FA3') + '">' + (r.won ? 'Hoàn thành phi vụ' : 'Bị phát hiện 3 lần') + '</h2>' +
+          '<p style="font-size:13px;color:#CBD5E1;margin:0">' + r.reason + '</p>' +
+          '<div class="title-box"><div style="font-size:11px;color:#EE964B;font-weight:700">Danh hiệu đạt được</div>' +
+          '<div style="font-family:Georgia,serif;font-size:20px;font-weight:700;margin:4px 0">' + r.title + '</div>' +
+          '<div style="font-size:12px;color:#94A3B8">' + r.sub + '</div></div>' +
+          ((r.unlockedNow || (progress.easterEggUnlocked && mode === '36' && r.won))
+            ? '<div class="easter-box"><div style="font-size:11px;color:#F4D35E;font-weight:700">✨ Danh hiệu ẩn!</div><div style="font-family:Georgia,serif;font-size:15px;font-weight:700;margin-top:4px">“' + EASTER_EGG_TITLE + '”</div></div>'
+            : '') +
+          '<div class="stats">' +
+            '<div class="stat"><div style="font-size:11px;color:#94A3B8">Chiến lợi phẩm</div><div style="font-weight:700">' + (mode === '18' ? r.pickCount + ' món' : mode === '36' ? r.slipperCount + ' đôi' : r.pickCount + '/' + r.slipperCount) + '</div></div>' +
+            '<div class="stat"><div style="font-size:11px;color:#94A3B8">Cảnh giác cao nhất</div><div style="font-weight:700;color:#F4D35E">' + r.maxAlert + '%</div></div>' +
+            '<div class="stat"><div style="font-size:11px;color:#94A3B8">Lần bị lộ</div><div style="font-weight:700;color:#FF8FA3">' + r.strikesUsed + '/3</div></div>' +
+            '<div class="stat"><div style="font-size:11px;color:#94A3B8">Thời gian</div><div style="font-weight:700;color:#4ECDC4">' + fmtTime(r.elapsed) + '</div></div>' +
+          '</div>' +
+          '<div class="row" style="margin-top:16px;justify-content:center">' +
+            '<button class="btn-primary" id="replayBtn" style="flex:1">Chơi lại</button>' +
+            '<button class="btn-secondary" id="goHomeBtn" style="flex:1">Trang chủ</button>' +
+          '</div></div></div>';
+        document.getElementById('replayBtn').onclick = function () { sfxClick(); paused = false; screen = 'PLAYING'; render(); };
+        document.getElementById('goHomeBtn').onclick = function () { sfxClick(); paused = false; screen = 'HOME'; render(); };
+      }
+
+      function render() {
+        clearLoops();
+        if (screen === 'HOME') renderHome();
+        else if (screen === 'PLAYING') {
+          if (mode === '18') startMode18();
+          else if (mode === '36') startMode36();
+          else startModeAsian();
+        } else if (screen === 'RESULT') renderResult();
+      }
+
+      render();
+    })();
+  </script>
+</body>
+</html>
